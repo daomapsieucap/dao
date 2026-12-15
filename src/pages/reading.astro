@@ -14,7 +14,7 @@ const [currentlyReading, favorites, recentlyRead] = await Promise.all([
 ]);
 
 // merge read + favorites into one list so every favorite always shows up here,
-// even if it fell outside the (5 book) recently-read widget
+// even if it fell outside the recently-read limit
 const shelfById = new Map<number, Book & { isFavorite: boolean }>();
 for (const book of recentlyRead) shelfById.set(book.id, { ...book, isFavorite: false });
 for (const book of favorites) {
@@ -78,7 +78,6 @@ const profileUrl = GOODREADS_USER_ID
                                 {book.isFavorite && <><span class="fav" aria-hidden="true"></span><span class="sr-only">favorite</span></>}
                             </span>
                             <span class="shelf-title">{book.title}</span>
-                            <span class="shelf-author">{book.author}</span>
                         </a>
                     ))}
                 </div>

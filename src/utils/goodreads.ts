@@ -14,8 +14,8 @@ const BASE = "https://www.goodreads.com";
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; daochau-site-build/1.0)" };
 
 /* Goodreads retired its RSS feeds, so live data now comes from two public sources:
-   the profile page (currently reading + favorites preview) and the custom widget
-   script (the most recent read books, capped at 5 by Goodreads). */
+   the profile page (currently reading + favorites preview) and the grid widget
+   script (the latest read books). Each is requested once per build. */
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
@@ -64,7 +64,7 @@ function makeBook(id: string, title: string, author: string, cover: string): Boo
 async function fetchText(label: string, url: string): Promise<string | null> {
     try {
         const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(10_000) });
-        if (!res.ok) {
+        if (!res.ok || res.status === 202) {
             console.warn(`[goodreads] ${label} returned HTTP ${res.status}, using empty result`);
             return null;
         }
@@ -119,19 +119,19 @@ function parseFavorites(html: string): Book[] {
     return books;
 }
 
-async function fetchRecentlyRead(): Promise<Book[]> {
-    const js = await fetchText("read widget", `${BASE}/review/custom_widget/${GOODREADS_USER_ID}?shelf=read`);
+/* Returns the latest read books from the shelf grid widget, which has no author names. */
+async function fetchRecentlyRead(limit: number): Promise<Book[]> {
+    const js = await fetchText("read widget", `${BASE}/review/grid_widget/${GOODREADS_USER_ID}.x?shelf=read&num_books=${limit}&sort=date_read&order=d`);
     if (!js) return [];
 
     // the script wraps the widget markup in a js string literal; undo its escaping
-    const html = js.replace(/\\(["'\/])/g, "$1").replace(/\\n/g, "\n");
+    const html = js.replace(/\\(.)/g, (_, c) => (c === "n" ? "\n" : c));
     const books: Book[] = [];
-    for (const chunk of html.split("gr_custom_each_container_").slice(1)) {
-        const cover = chunk.match(/<img[^>]*?\ssrc="([^"]+\/books\/[^"]+)"/)?.[1];
-        const id = cover?.match(/\/books\/\d+l\/(\d+)\./)?.[1];
-        const title = chunk.match(/gr_custom_title_">\s*<a[^>]*>([\s\S]*?)<\/a>/)?.[1];
-        const author = chunk.match(/gr_custom_author_">\s*by\s*<a[^>]*>([\s\S]*?)<\/a>/)?.[1];
-        if (id && cover && title) books.push(makeBook(id, stripTags(title), stripTags(author ?? ""), cover));
+    for (const chunk of html.split('class="gr_grid_book_container"').slice(1)) {
+        const title = chunk.match(/<a title="([^"]*)"/)?.[1];
+        const cover = chunk.match(/<img[^>]*?\ssrc="([^"]+)"/)?.[1];
+        const id = cover?.match(/\/(\d+)\._S[XY]\d+_\./)?.[1];
+        if (id && cover && title) books.push(makeBook(id, title, "", cover));
     }
     return books;
 }
@@ -145,7 +145,7 @@ export async function fetchShelf(shelf: Shelf, limit = 12): Promise<Book[]> {
 
     let books: Book[];
     if (shelf === "read") {
-        books = await fetchRecentlyRead();
+        books = await fetchRecentlyRead(limit);
     } else {
         const html = await getProfileHtml();
         if (!html) return [];
