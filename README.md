@@ -13,7 +13,7 @@ Small on purpose, much like the rest of my life.
 - `/`: description, echo (featured projects), now, notes
 - `/til`: things I learned, one markdown file at a time
 - `/uses`: the hardware & software I keep around
-- `/reading`: currently reading + recently finished, pulled live from goodreads at build time (profile page + shelf grid widget), covers sized per screen via the goodreads CDN
+- `/reading`: currently reading + recently finished, pulled live from goodreads at build time (shelf grid widgets), covers sized per screen via the goodreads CDN
 - `/now`: every snapshot of the home page's now section, one markdown file each
 - `/404`: banana not found, the goggle stands in for the 0
 

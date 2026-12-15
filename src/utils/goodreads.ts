@@ -5,7 +5,6 @@ export type Shelf = "currently-reading" | "read" | "favorites";
 export type Book = {
     id: number;
     title: string;
-    author: string;
     coverUrl: string;
     link: string;
 };
@@ -13,9 +12,9 @@ export type Book = {
 const BASE = "https://www.goodreads.com";
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; daochau-site-build/1.0)" };
 
-/* Goodreads retired its RSS feeds, so live data now comes from two public sources:
-   the profile page (currently reading + favorites preview) and the grid widget
-   script (the latest read books). Each is requested once per build. */
+/* Goodreads retired its RSS feeds and challenges automated requests to profile
+   pages, so every shelf comes from the public grid widget script. It has no
+   author names. */
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
@@ -25,10 +24,6 @@ function decode(value: string): string {
         .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
         .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name.toLowerCase()] ?? m)
         .trim();
-}
-
-function stripTags(value: string): string {
-    return decode(value.replace(/<[^>]*>/g, ""));
 }
 
 // goodreads sometimes truncates long titles with a trailing subtitle after a colon
@@ -50,11 +45,10 @@ export function coverAt(url: string, height: number): string {
     return url.replace(/\._S[XY]\d+_\./, `._SY${height}_.`);
 }
 
-function makeBook(id: string, title: string, author: string, cover: string): Book {
+function makeBook(id: string, title: string, cover: string): Book {
     return {
         id: Number(id),
         title: primaryTitle(decode(title)),
-        author: decode(author),
         coverUrl: upscaleCoverUrl(cover),
         link: `${BASE}/book/show/${id}`,
     };
@@ -76,52 +70,15 @@ async function fetchText(label: string, url: string): Promise<string | null> {
     }
 }
 
-// the profile page is requested once per build and shared by the shelves that read from it
-let profileHtml: Promise<string | null> | null = null;
-
-function getProfileHtml(): Promise<string | null> {
-    profileHtml ??= fetchText("profile", `${BASE}/user/show/${GOODREADS_USER_ID}`);
-    return profileHtml;
-}
-
-/* Returns the part of the html between two markers (or to the end when the end marker is missing). */
-function section(html: string, startMarker: string, endMarker: string): string {
-    const start = html.indexOf(startMarker);
-    if (start === -1) return "";
-    const end = html.indexOf(endMarker, start + startMarker.length);
-    return html.slice(start, end === -1 ? undefined : end);
-}
-
-function parseCurrentlyReading(html: string): Book[] {
-    const block = section(html, 'id="currentlyReadingReviews"', 'id="featured_shelf"');
-    const books: Book[] = [];
-    for (const chunk of block.split('<div class="Updates no_border">').slice(1)) {
-        const id = chunk.match(/href="\/book\/show\/(\d+)/)?.[1];
-        const cover = chunk.match(/<img[^>]*\ssrc="([^"]+)"/)?.[1];
-        const title = chunk.match(/class="bookTitle"[^>]*>([\s\S]*?)<\/a>/)?.[1];
-        const author = chunk.match(/class="authorName"[^>]*>([\s\S]*?)<\/a>/)?.[1];
-        if (id && cover && title) books.push(makeBook(id, stripTags(title), stripTags(author ?? ""), cover));
+/* Fetches one Goodreads shelf, newest first; returns [] on any failure so a source problem never breaks the build. */
+export async function fetchShelf(shelf: Shelf, limit = 12): Promise<Book[]> {
+    if (!GOODREADS_USER_ID) {
+        console.warn(`[goodreads] GOODREADS_USER_ID not set, skipping shelf "${shelf}"`);
+        return [];
     }
-    return books;
-}
 
-function parseFavorites(html: string): Book[] {
-    const block = section(html, 'id="featured_shelf"', 'class="clear"');
-    const books: Book[] = [];
-    const re = /<a href="\/book\/show\/(\d+)[^"]*"><img[^>]*?title="([^"]*)"[^>]*?src="([^"]+)"/g;
-    for (const [, id, label, cover] of block.matchAll(re)) {
-        // the label reads "Title by Author"
-        const sep = label.lastIndexOf(" by ");
-        const title = sep === -1 ? label : label.slice(0, sep);
-        const author = sep === -1 ? "" : label.slice(sep + 4);
-        books.push(makeBook(id, title, author, cover));
-    }
-    return books;
-}
-
-/* Returns the latest read books from the shelf grid widget, which has no author names. */
-async function fetchRecentlyRead(limit: number): Promise<Book[]> {
-    const js = await fetchText("read widget", `${BASE}/review/grid_widget/${GOODREADS_USER_ID}.x?shelf=read&num_books=${limit}&sort=date_read&order=d`);
+    const sort = shelf === "read" ? "date_read" : "date_added";
+    const js = await fetchText(`${shelf} widget`, `${BASE}/review/grid_widget/${GOODREADS_USER_ID}.x?shelf=${shelf}&num_books=${limit}&sort=${sort}&order=d`);
     if (!js) return [];
 
     // the script wraps the widget markup in a js string literal; undo its escaping
@@ -131,25 +88,7 @@ async function fetchRecentlyRead(limit: number): Promise<Book[]> {
         const title = chunk.match(/<a title="([^"]*)"/)?.[1];
         const cover = chunk.match(/<img[^>]*?\ssrc="([^"]+)"/)?.[1];
         const id = cover?.match(/\/(\d+)\._S[XY]\d+_\./)?.[1];
-        if (id && cover && title) books.push(makeBook(id, title, "", cover));
-    }
-    return books;
-}
-
-/* Fetches one Goodreads shelf; returns [] on any failure so a source problem never breaks the build. */
-export async function fetchShelf(shelf: Shelf, limit = 12): Promise<Book[]> {
-    if (!GOODREADS_USER_ID) {
-        console.warn(`[goodreads] GOODREADS_USER_ID not set, skipping shelf "${shelf}"`);
-        return [];
-    }
-
-    let books: Book[];
-    if (shelf === "read") {
-        books = await fetchRecentlyRead(limit);
-    } else {
-        const html = await getProfileHtml();
-        if (!html) return [];
-        books = shelf === "favorites" ? parseFavorites(html) : parseCurrentlyReading(html);
+        if (id && cover && title) books.push(makeBook(id, title, cover));
     }
 
     if (books.length === 0) console.warn(`[goodreads] shelf "${shelf}" parsed to 0 books, has the markup changed?`);

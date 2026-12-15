@@ -1031,12 +1031,6 @@ a.brand:hover {
   color: var(--ink);
 }
 
-.book-author {
-  font-style: italic;
-  font-size: 17px;
-  color: var(--muted);
-}
-
 .book-link {
   margin-top: auto;
   font-family: var(--sans);
