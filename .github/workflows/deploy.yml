@@ -1,18 +1,14 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Trigger the workflow every time you push to the `main` branch
-  # Using a different branch name? Replace `main` with your branch’s name
   push:
     branches: [ master ]
-  # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
   # Rebuild monthly so Goodreads shelf data stays fresh even without a code push
   # GitHub cron is best effort and can be delayed under load
   schedule:
     - cron: "0 22 1 * *" # 05:00 Vietnam time on the 2nd (22:00 UTC on the 1st)
 
-# Allow this job to clone the repo and create a page deployment
 permissions:
   contents: read
 
@@ -29,9 +25,7 @@ jobs:
       - name: Install, build, and upload your site
         uses: withastro/action@v6
         with:
-          # path: . # The root location of your Astro project inside the repository. (optional)
           node-version: 22.23.4 # matches the local dev Node version; astro's font tooling (unifont/undici) requires >=22.19.0
-        # package-manager: pnpm@latest # The Node package manager that should be used to install dependencies and build your site. Automatically detected based on your lockfile. (optional)
         env:
           GOODREADS_USER_ID: ${{ secrets.GOODREADS_USER_ID }}
 
@@ -45,10 +39,6 @@ jobs:
       name: github-pages
       url: ${{ fromJSON(steps.deployment.outputs.outputs).page_url }}
     steps:
-#      - name: Upload artifact
-#        uses: actions/upload-artifact@v4
-#        with:
-#          path: './dao'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: Wandalen/wretry.action@v3.8.0

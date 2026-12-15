@@ -381,11 +381,11 @@ a.brand:hover {
   cursor: pointer;
 }
 
-.theme-btn::after {
+#theme-toggle::after {
   content: "dark";
 }
 
-[data-theme="dark"] .theme-btn::after {
+[data-theme="dark"] #theme-toggle::after {
   content: "light";
 }
 

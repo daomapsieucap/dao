@@ -49,7 +49,7 @@ const count = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
                 const anchor = entryAnchor(entry.id);
                 return (
                     <article class="til-entry" id={anchor}>
-                        <div class="til-side">
+                        <div>
                             <p class="meta">&lt;? Loc {loc} ?&gt;</p>
                             <p class="til-date"><time datetime={isoDate(entry.data.date)}>{isoDate(entry.data.date)}</time></p>
                         </div>

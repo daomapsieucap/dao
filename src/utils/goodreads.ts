@@ -1,6 +1,6 @@
 import { GOODREADS_USER_ID } from "@/data/config";
 
-export type Shelf = "currently-reading" | "read" | "favorites";
+type Shelf = "currently-reading" | "read" | "favorites";
 
 export type Book = {
     id: number;
@@ -32,14 +32,6 @@ function primaryTitle(title: string): string {
     return head.trim();
 }
 
-// goodreads' cover urls carry a size token (e.g. "._SY475_.") that the image CDN
-// honors on request; bump it up so covers stay crisp on retina displays. the CDN
-// clamps to the source image's real resolution, so this is safe even if the
-// original is smaller than requested.
-function upscaleCoverUrl(url: string): string {
-    return url.replace(/\.(_S[XY]\d+_)\./, "._SY600_.");
-}
-
 /* Returns the cover url resized by the Goodreads CDN to the given pixel height. */
 export function coverAt(url: string, height: number): string {
     return url.replace(/\._S[XY]\d+_\./, `._SY${height}_.`);
@@ -49,7 +41,7 @@ function makeBook(id: string, title: string, cover: string): Book {
     return {
         id: Number(id),
         title: primaryTitle(decode(title)),
-        coverUrl: upscaleCoverUrl(cover),
+        coverUrl: cover,
         link: `${BASE}/book/show/${id}`,
     };
 }
@@ -71,7 +63,7 @@ async function fetchText(label: string, url: string): Promise<string | null> {
 }
 
 /* Fetches one Goodreads shelf, newest first; returns [] on any failure so a source problem never breaks the build. */
-export async function fetchShelf(shelf: Shelf, limit = 12): Promise<Book[]> {
+export async function fetchShelf(shelf: Shelf, limit: number): Promise<Book[]> {
     if (!GOODREADS_USER_ID) {
         console.warn(`[goodreads] GOODREADS_USER_ID not set, skipping shelf "${shelf}"`);
         return [];

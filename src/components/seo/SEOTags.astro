@@ -14,15 +14,14 @@ const HANDLE = "@daomapsieucap";
 const FALLBACK = {
   title: "dao chau · backend",
   description: "writes the half of the web you never see. backstage, keeping things running.",
-  imageAlt: "dao chau's website",
 };
 
 const props = Astro.props;
 const meta = {
   title: props.title ?? FALLBACK.title,
   description: props.description ?? FALLBACK.description,
-  imageAlt: props.imageAlt ?? FALLBACK.imageAlt,
-  image: new URL(props.image ?? "/opengraph-image.jpg", SITE_URL).href,
+  imageAlt: "dao chau's website",
+  image: new URL("/opengraph-image.jpg", SITE_URL).href,
   url: new URL(Astro.url.pathname, SITE_URL).href,
 };
 
