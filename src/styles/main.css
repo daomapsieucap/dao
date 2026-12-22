@@ -1451,8 +1451,19 @@ kbd {
     padding-top: 0;
   }
   .band2 {
-    margin-top: 64px;
-    padding: 64px 24px;
+    margin-top: 48px;
+    padding: 40px 16px;
+  }
+  /* narrow enough that a quote always wraps, and "balance" then evens out the lines */
+  .band2 p {
+    max-width: 11em;
+    font-size: clamp(26px, 7.4vw, 32px);
+  }
+  /* Safari will not balance lines while the highlight has its own padding and per-line boxes */
+  .band2 .mk {
+    padding: 0;
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
   }
 }
 
