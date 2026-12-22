@@ -391,6 +391,7 @@ kbd {
 
 /* the menu answers like a kindle: an instant inversion with one blink, nothing slides */
 .top-nav .nl {
+  justify-content: center;
   min-width: 24px; /* "til" alone is too narrow to tap */
   transition: none;
 }
@@ -417,12 +418,27 @@ kbd {
   66% { background: var(--ink); color: var(--paper); }
 }
 
+/* the theme button is a half-filled circle, turned around in dark mode */
+.top-nav .chip {
+  justify-content: center;
+  width: 44px;
+  margin-right: -14px; /* lines the icon, not its tap area, up with the page edge */
+  padding: 0;
+  border: 0;
+}
+
 #theme-toggle::after {
-  content: "dark";
+  content: "";
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1.5px solid;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent 50%, currentColor 50%);
 }
 
 [data-theme="dark"] #theme-toggle::after {
-  content: "light";
+  transform: rotate(180deg);
 }
 
 .chips {
@@ -1368,18 +1384,25 @@ kbd {
   .top {
     padding: 12px 0;
   }
-  /* tight enough that the name and the menu share one row from 360px up */
+  /* one row down to 320px: a smaller mark and tighter gaps */
   .top {
-    gap: 4px 8px;
+    gap: 4px;
   }
   .brand {
     gap: 8px;
   }
-  .top-nav {
-    gap: 8px;
+  .brand .mark {
+    width: 44px;
   }
-  .top-nav .chip {
-    padding: 0 12px;
+  .top-nav {
+    gap: clamp(8px, 4.5vw - 6px, 20px);
+  }
+  /* padding widens the tap area and the margin takes it back, so the words space evenly */
+  .top-nav .nl:not(.chip) {
+    min-width: 0;
+    margin: 0 -7px;
+    padding: 0 7px;
+    background-origin: content-box;
   }
   .top-nav .ui {
     display: none;
