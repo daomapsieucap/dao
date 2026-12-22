@@ -1391,6 +1391,19 @@ kbd {
   .rbook {
     grid-template-columns: 88px minmax(0, 1fr);
   }
+  /* narrow columns: let lines run to the edge, "pretty" breaks them noticeably early */
+  .hero-sub,
+  .lede,
+  .recharge-text {
+    text-wrap: wrap;
+  }
+  /* the side inset is room for the hover slide, which phones do not have */
+  .row,
+  .fact,
+  .kv,
+  .til {
+    padding-inline: 0;
+  }
   /* no room for equal sides here, so they get fixed widths that fit their longest text */
   .progress-text {
     grid-template-columns: 6.5em 1fr 3em;
