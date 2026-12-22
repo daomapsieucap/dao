@@ -391,7 +391,6 @@ kbd {
 
 /* the menu answers like a kindle: an instant inversion with one blink, nothing slides */
 .top-nav .nl {
-  justify-content: center;
   min-width: 24px; /* "til" alone is too narrow to tap */
   transition: none;
 }
@@ -1364,13 +1363,23 @@ kbd {
 
 @media (max-width: 640px) {
   .wrap {
-    padding: 0 16px 96px;
+    padding: 0 16px 64px;
   }
   .top {
     padding: 12px 0;
   }
+  /* tight enough that the name and the menu share one row from 360px up */
+  .top {
+    gap: 4px 8px;
+  }
+  .brand {
+    gap: 8px;
+  }
   .top-nav {
-    gap: 8px 16px;
+    gap: 8px;
+  }
+  .top-nav .chip {
+    padding: 0 12px;
   }
   .top-nav .ui {
     display: none;
@@ -1413,6 +1422,31 @@ kbd {
   }
   .progress-text span:first-child {
     text-align: left;
+  }
+  /* desktop spacing leaves long blank stretches on a small screen */
+  .hero {
+    gap: 24px;
+    padding: 40px 0 16px;
+  }
+  .sec {
+    gap: 24px;
+    margin-top: 64px;
+  }
+  .hero + .sec {
+    margin-top: 40px;
+  }
+  .head {
+    gap: 8px 16px;
+    padding-bottom: 12px;
+  }
+  .head + .til,
+  .head + * > :is(.kv, .row, .fact):first-child,
+  .head + .desk > :first-child {
+    padding-top: 0;
+  }
+  .band2 {
+    margin-top: 64px;
+    padding: 64px 24px;
   }
 }
 
