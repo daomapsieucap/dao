@@ -4,11 +4,10 @@ import Hero from "@/components/Hero.astro";
 import Section from "@/components/Section.astro";
 import Highlight from "@/components/Highlight.astro";
 import Footer from "@/components/Footer.astro";
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
+import { entryAnchor, getTil, isoDate } from "@/utils/til";
 
-const entries = (await getCollection("til")).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
+const entries = await getTil();
 
 const rendered = await Promise.all(
     entries.map(async (entry, i) => {
@@ -23,41 +22,32 @@ const years = [...new Set(rendered.map(({ entry }) => entry.data.date.getUTCFull
     items: rendered.filter(({ entry }) => entry.data.date.getUTCFullYear() === year),
 }));
 
-/* returns the anchor id for a TIL entry, so the slug is defined in one place */
-function entryAnchor(id: string) {
-    return id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-function isoDate(d: Date) {
-    return d.toISOString().slice(0, 10);
-}
-
-const count = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+const plural = (n: number) => `${n} ${n === 1 ? "entry" : "entries"}`;
+const total = entries.length + 1;
+const sub = "a running list of things I didn't know yesterday.";
 ---
 
-<Layout
-        title="dao chau · til"
-        description="short notes on things worth keeping. one thing at a time."
->
-    <Hero meta={`Loc 1 of ${entries.length} · ${count}`} title="patch notes," em="personal." sub="small updates. no rollback." />
+<Layout title="dao chau · til" description={sub} loc={total}>
+    <Hero meta={`Loc 1 of ${total} · ${plural(entries.length)}`} title="curious by default," em="noted on purpose." sub={sub} />
 
     {years.length === 0 ? (
-        <Section title="til"><p class="empty">nothing yet. check back soon.</p></Section>
+        <Section em="til."><p class="empty">nothing yet. check back soon.</p></Section>
     ) : years.map(({ year, items }) => (
-        <Section title={String(year)}>
+        <Section id={`y-${year}`} em={`${year}.`}>
+            <span slot="aside" class="ui">{plural(items.length)}</span>
             {items.map(({ entry, Content, loc }) => {
                 const anchor = entryAnchor(entry.id);
                 return (
-                    <article class="til-entry" id={anchor}>
-                        <div>
-                            <p class="meta">&lt;? Loc {loc} ?&gt;</p>
-                            <p class="til-date"><time datetime={isoDate(entry.data.date)}>{isoDate(entry.data.date)}</time></p>
+                    <article class="til" id={anchor}>
+                        <div class="meta ui">
+                            <span>&lt;? Loc {loc} ?&gt;</span>
+                            <time datetime={isoDate(entry.data.date)}>{isoDate(entry.data.date)}</time>
                         </div>
-                        <div class="til-main">
-                            <h3 class="til-title">{entry.data.title} <a class="til-permalink" href={`#${anchor}`}>#<span class="sr-only"> link to {entry.data.title}</span></a></h3>
+                        <div>
+                            <h3>{entry.data.title.replaceAll("`", "")} <a class="nl til-permalink" href={`#${anchor}`}>#<span class="sr-only"> link to {entry.data.title}</span></a></h3>
                             <div class="til-body"><Content /></div>
                             {entry.data.tags && entry.data.tags.length > 0 && (
-                                <p class="tags" lang="en">{entry.data.tags.join(" · ")}</p>
+                                <p class="tags" lang="en">{entry.data.tags.map((t) => <span>{t}</span>)}</p>
                             )}
                         </div>
                     </article>
@@ -66,7 +56,7 @@ const count = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
         </Section>
     ))}
 
-    <Highlight loc={entries.length + 1}>add a .md file, commit, done.</Highlight>
+    <Highlight>add a .md file, commit, done.</Highlight>
 
     <Footer><a href="/">back to the front page</a></Footer>
 </Layout>

@@ -10,7 +10,7 @@ let pages;
 try {
     pages = JSON.parse(fs.readFileSync("dist/page-weight.json", "utf8"));
 } catch {
-    console.error("dist/page-weight.json not found. run `npm run build` first.");
+    console.error("dist/page-weight.json not found. run `pnpm run build` first.");
     process.exit(1);
 }
 

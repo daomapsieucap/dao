@@ -4,67 +4,107 @@ import Hero from "@/components/Hero.astro";
 import Section from "@/components/Section.astro";
 import Highlight from "@/components/Highlight.astro";
 import Footer from "@/components/Footer.astro";
+import MailLink from "@/components/MailLink.astro";
+import Cover from "@/components/Cover.astro";
+import Fuel from "@/components/Fuel.astro";
 import projects from "@/data/projects";
-import { getCollection } from "astro:content";
+import { fetchShelf } from "@/utils/goodreads";
+import { entryAnchor, getTil, isoDate } from "@/utils/til";
 
-const [latestNow] = (await getCollection("now")).sort(
-    (a, b) => b.data.updated.getTime() - a.data.updated.getTime()
-);
-const nowDate = latestNow.data.updated.toISOString().slice(0, 10);
+const [reading, read] = await Promise.all([fetchShelf("currently-reading", 3), fetchShelf("read", 6)]);
+const shelf = [...new Map([...reading, ...read].map((b) => [b.id, b])).values()].slice(0, 6);
+const latest = (await getTil()).slice(0, 4);
+
+/* each project reads as a deploy command */
+const rows = projects.map((p) => {
+    const host = new URL(p.link).hostname.replace(/^www\./, "");
+    const kind = p.type === "theme customization" ? "customized" : "scratch";
+    const cmd = `$ deploy ${host} --${p.platform} --${kind}${p.onHold ? " --on-hold" : ""}`;
+    return { ...p, cmd };
+});
+
+const desk = [
+    ["reading on", "Kindle Paperwhite 4"],
+    ["working on", "Lenovo ThinkPad T14"],
+    ["writing code in", "PhpStorm"],
+    ["keeping notes in", "Obsidian"],
+    ["tuning out with", "Sony WH-1000XM4"],
+    ["listening on", "Spotify"],
+];
 ---
 
 <Layout>
-    <Hero
-        meta="Loc 1 of 80 · time left in book: 4 min"
-        title="backstage,"
-        em="keeping things running."
-        sub="writes the half of the web you never see."
-    />
-
-    <Section id="desc" meta="Loc 8-15" title="description">
-        <p class="tags tags-lead">php · wordpress · woocommerce · <ruby>async<rt>not in real time</rt></ruby> · people=few · reading</p>
-        <div class="cols-2 prose-lg">
-            <p>PHP developer, years among <ruby>WordPress<rt>website builder</rt></ruby> hooks and filters. At <i>ViiVue</i>: company sites, <ruby>WooCommerce<rt>online stores</rt></ruby> stores, and Shopify on request.</p>
-            <p>After hours I call <mark>sleep()</mark> on my plans. Peaceful and spacious, open to a good read, closed to deadlines.</p>
+    <Hero title="one road," em="plenty to notice." sub="Hi, I'm Dao, a developer in Sài Gòn. Code was my first choice and it's still my everyday work, and I'm curious how far it can take me. This page is where I keep what I pick up along the way.">
+        <div class="chips">
+            <a class="chip" href="#echo">see the work</a>
+            <MailLink class="chip">send mail</MailLink>
         </div>
-    </Section>
+    </Hero>
 
-    <Section id="projects" meta={`Loc 20-48 · ${projects.length} titles`} title="echo">
-        <ol class="projects">
-            {projects.map((project, i) => (
-                <li>
-                    <span class="idx" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                    <span class="proj">
-                        <a href={project.link} target="_blank" rel="noopener">{project.title}</a>
-                        <span class="proj-tags">{project.platform} · {project.role} · {project.type}</span>
-                    </span>
-                </li>
+    <Section id="echo" em="echo.">
+        <p class="lede">Sites that went live, each one a client's idea made real.</p>
+        <div>
+            {rows.map((p) => (
+                <a class="row row-cmd" href={p.link} target="_blank" rel="noopener">
+                    <span>{p.title}</span>
+                    <span class="cmd" style={`--n:${p.cmd.length}`}>{p.cmd}</span>
+                </a>
             ))}
-        </ol>
+        </div>
+        <p class="lede">Want to see more? My offline portfolio is <MailLink kind="portfolio">one email away</MailLink>.</p>
     </Section>
 
-    <Section id="now" meta={`Loc 50-54 · synced ${nowDate}`} title="now">
-        <div class="cols-3 prose-md">
-            <div><p class="meta">work</p><p>{latestNow.data.work}</p></div>
-            <div><p class="meta">learning</p><p>{latestNow.data.learning}</p></div>
-            <div>
-                <p class="meta">reading</p>
-                <p>{latestNow.data.reading} <a href="/reading">full shelf</a></p>
-                <p class="small-link"><a href="/now">older snapshots</a></p>
+    <Section id="work" title="how I" em="work.">
+        <p class="lede">Backstage is where I like to work. I take freelance WordPress jobs too, so <MailLink kind="idea">say hello</MailLink> if you have an idea that needs building.</p>
+        <div>
+            <div class="fact"><span class="ui">at ViiVue</span><span>My day job is <span class="hl">backend</span> in PHP, WordPress and Shopify, mostly from scratch. If a site <span class="hl">runs quietly</span>, I did it right.</span></div>
+            <div class="fact"><span class="ui">freelance</span><span><span class="hl">Customizing a theme</span> is often the smartest route for budget and time. When the idea needs more, I build it <span class="hl">from the ground up</span>.</span></div>
+            <div class="fact"><span class="ui">my approach</span><span>Start from what you asked for, find <span class="hl">the simplest thing that fits</span>, and keep going until it works <span class="hl">the way you imagined</span>.</span></div>
+        </div>
+    </Section>
+
+    <Section id="learned" title="today I" em="learned.">
+        <a slot="aside" class="nl" href="/til">all entries</a>
+        <p class="lede">Small things from work and life, plus the odd silly one I just want to keep.</p>
+        <div>
+            {latest.map(({ id, data }) => (
+                <a class="row" href={`/til#${entryAnchor(id)}`}>
+                    <span class="ui">{isoDate(data.date)}</span>
+                    <span>{data.title.replaceAll("`", "")}</span>
+                    <span class="ui" aria-hidden="true">read</span>
+                </a>
+            ))}
+        </div>
+    </Section>
+
+    <Section id="desk" title="on my" em="desk.">
+        <a slot="aside" class="nl" href="/uses">everything I use</a>
+        <dl class="desk">
+            {desk.map(([label, thing]) => (<div><dt class="ui">{label}</dt><dd>{thing}</dd></div>))}
+        </dl>
+    </Section>
+
+    <Section id="recharge" title="how I" em="recharge.">
+        <div class="recharge">
+            <div class="recharge-text">
+                <p>After work I usually reach for a book, whatever makes me curious, often one I found browsing a bookstore. I mostly read in Vietnamese, my mother tongue, and every English book adds one more percent.</p>
+                <p>When a page isn't enough, I move. Boxing and Muay Thai let the stress out, and a run or a swim clears my head. I even join races, for the moments, not the finish time.</p>
+                <p>I do all of it best somewhere calm and uncrowded, like a beach, a forest or a quiet country lane. A few people around is fine, as long as I can slow down and enjoy the little moments I have.</p>
             </div>
+            <Fuel />
         </div>
     </Section>
 
-    <Section id="notes" meta="Loc 60-66" title="notes">
-        <div class="cols-2 notes prose-md">
-            <div><p class="note-t">airplane mode</p><p>fresh air, no crowd, zero notifications.</p></div>
-            <div><p class="note-t">syncing slowly</p><p>every book leaves <mark>something small</mark> behind.</p></div>
-            <div><p class="note-t"><ruby>minimalist<rt>less is more</rt></ruby> by taste</p><p>if it doesn't need to be there, it isn't.</p></div>
-            <div><p class="note-t">screensaver on</p><p>still here, just not broadcasting. email wakes me up.</p></div>
-        </div>
+    <Section id="shelf" title="lately on my" em="shelf.">
+        <a slot="aside" class="nl" href="/reading">the whole shelf</a>
+        {shelf.length === 0 ? (
+            <p class="empty">the shelf is empty here. check back after a rebuild.</p>
+        ) : (
+            <div class="covers">{shelf.map((book, i) => <Cover book={book} index={i} />)}</div>
+        )}
     </Section>
 
-    <Highlight loc={80}>You become what you feed your mind.</Highlight>
+    <Highlight>You become what you feed your mind.</Highlight>
 
-    <Footer>small on purpose, much like the rest of my life.</Footer>
+    <Footer>&lt;? small on purpose, much like the rest of my life. ?&gt;</Footer>
 </Layout>

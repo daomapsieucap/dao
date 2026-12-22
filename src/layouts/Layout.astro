@@ -1,11 +1,12 @@
 ---
 import SEOTags from "@/components/seo/SEOTags.astro";
 import Header from "@/components/Header.astro";
+import Reader from "@/components/Reader.astro";
 import type { PageMeta } from "@/utils/types/PageMeta";
 
-export type Props = PageMeta;
+export type Props = PageMeta & { loc?: number };
 
-const headTags = Astro.props;
+const { loc = 80, ...headTags } = Astro.props;
 const shortcuts: [string[], string][] = [
   [["t"], "toggle theme"],
   [["?"], "this card"],
@@ -13,7 +14,6 @@ const shortcuts: [string[], string][] = [
   [["g", "t"], "go to til"],
   [["g", "u"], "go to uses"],
   [["g", "r"], "go to reading"],
-  [["g", "n"], "go to now"],
   [["Esc"], "close a card"],
 ];
 ---
@@ -30,7 +30,7 @@ const shortcuts: [string[], string][] = [
       </main>
     </div>
     <div class="card" id="sc-pop" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" tabindex="-1" hidden>
-      <p class="meta">&lt;? keys · for the keyboard people ?&gt;</p>
+      <p class="ui">&lt;? keys · for the keyboard people ?&gt;</p>
       <dl class="card-list">
         {shortcuts.map(([keys, what]) => (
           <>
@@ -40,9 +40,10 @@ const shortcuts: [string[], string][] = [
         ))}
       </dl>
       <label class="card-opt"><input type="checkbox" id="sc-on" checked /> single-key shortcuts on</label>
-      <button class="theme-btn card-close" id="sc-close" type="button">close</button>
+      <button class="chip card-close" id="sc-close" type="button">close</button>
     </div>
     <p class="say" id="say" role="status"></p>
+    <Reader loc={loc} />
     <script>
       var btn = document.getElementById('theme-toggle') as HTMLButtonElement | null;
 
@@ -150,7 +151,7 @@ const shortcuts: [string[], string][] = [
         if (el && (el.isContentEditable || el.closest('input, textarea, select'))) return;
         const key = e.key.toLowerCase();
         if (goAt && Date.now() - goAt < 800) {
-          const pages: Record<string, string> = { h: '/', t: '/til', u: '/uses', r: '/reading', n: '/now' };
+          const pages: Record<string, string> = { h: '/', t: '/til', u: '/uses', r: '/reading' };
           goAt = 0;
           if (pages[key]) { location.href = pages[key]; return; }
         }

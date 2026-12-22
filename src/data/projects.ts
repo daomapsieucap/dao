@@ -4,6 +4,7 @@ export type Project = {
     role: string;
     type: string;
     link: string;
+    onHold?: boolean;
 };
 
 const projects: Project[] = [
@@ -62,6 +63,7 @@ const projects: Project[] = [
         role: "backend",
         type: "built from scratch",
         link: "https://b-rise.asia/",
+        onHold: true,
     },
 ];
 

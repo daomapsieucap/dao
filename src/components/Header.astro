@@ -1,6 +1,5 @@
 ---
 import LogoMark from "@/components/LogoMark.astro";
-import hosts from "@/data/hosts";
 
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isHome = current === "/";
@@ -8,8 +7,6 @@ const pages = [
     { href: "/til", t: "til" },
     { href: "/uses", t: "uses" },
     { href: "/reading", t: "reading" },
-    { href: "/now", t: "now" },
-    ...(hosts.length > 0 ? [{ href: "/etc/hosts", t: "hosts" }] : []),
 ];
 ---
 
@@ -17,16 +14,15 @@ const pages = [
     {isHome ? (
         <span class="brand"><LogoMark />dao chau</span>
     ) : (
-        <a class="brand" href="/"><LogoMark />dao chau</a>
+        <a class="brand" href="/"><LogoMark seek={current === "/404"} />dao chau</a>
     )}
     <nav class="top-nav" aria-label="Pages">
-        <span class="top-nav-lab">Go to</span>
         {pages.map(({ href, t }) => href === current ? (
-            <span class="is-current" aria-current="page">{t}</span>
+            <span class="nl" aria-current="page">{t}</span>
         ) : (
-            <a href={href}>{t}</a>
+            <a class="nl" href={href}>{t}</a>
         ))}
-        <button id="sc-btn" class="theme-btn" type="button" aria-haspopup="dialog" aria-controls="sc-pop" aria-expanded="false">keys</button>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch to dark theme"></button>
+        <span class="ui" id="clock" title="your local time"></span>
+        <button id="theme-toggle" class="chip js-only" type="button" aria-label="Switch to dark theme"></button>
     </nav>
 </header>

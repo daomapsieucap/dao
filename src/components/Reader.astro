@@ -1,0 +1,256 @@
+---
+import LogoMark from "@/components/LogoMark.astro";
+
+interface Props {
+    /* total "locations" shown in the progress bar */
+    loc: number;
+    mins?: number;
+}
+
+const { loc, mins = 4 } = Astro.props;
+---
+
+<div class="progress ui js-only" id="progress" data-loc={loc} data-mins={mins} aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill"></div></div>
+    <div class="progress-text"><span></span><span></span><span></span></div>
+</div>
+<button class="sleep" id="sleep" type="button" aria-label="Wake the screen" hidden>
+    <LogoMark prefix="s-" asleep />
+    <span class="sleep-title">screensaver on.</span>
+    <span class="ui">still here, just not broadcasting. tap to wake.</span>
+</button>
+<canvas class="cursor" id="cursor" aria-hidden="true" hidden></canvas>
+
+<script>
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  /* blinks the screen like an e-ink page refresh; full is the longer one a Kindle does on sleep and wake */
+  function flash(full = false) {
+    if (still.matches) return;
+    const el = document.createElement('div');
+    el.className = full ? 'flash flash-full' : 'flash';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.append(el);
+    setTimeout(() => el.remove(), full ? 700 : 460);
+  }
+  document.getElementById('theme-toggle')?.addEventListener('click', () => flash());
+
+  /* mail links get their address here, so it stays out of the served html */
+  const to = ['bichdao.chau', 'gmail.com'].join(String.fromCharCode(64));
+  document.querySelectorAll<HTMLAnchorElement>('a[data-s]').forEach((a) => {
+    a.href = `mailto:${to}?subject=${encodeURIComponent(a.dataset.s || '')}&body=${encodeURIComponent(a.dataset.b || '')}`;
+  });
+
+  const clock = document.getElementById('clock');
+  const tick = () => { if (clock) clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+  tick();
+  setInterval(tick, 20000);
+
+  const bar = document.getElementById('progress');
+  if (bar) {
+    const fill = bar.querySelector<HTMLElement>('.progress-fill')!;
+    const [locEl, leftEl, pctEl] = bar.querySelectorAll<HTMLElement>('.progress-text span');
+    const total = Number(bar.dataset.loc);
+    const mins = Number(bar.dataset.mins);
+    let span = 0;
+    let queued = 0;
+    /* rewriting a label with the same text still costs a repaint */
+    const write = (el: HTMLElement, text: string) => { if (el.textContent !== text) el.textContent = text; };
+    const update = () => {
+      queued = 0;
+      const p = span > 0 ? Math.min(1, Math.max(0, window.scrollY / span)) : 0;
+      const pct = Math.round(p * 100) + '%';
+      fill.style.transform = `scaleX(${p})`;
+      write(pctEl, pct);
+      write(locEl, `Loc ${Math.max(1, Math.round(p * total))} of ${total}`);
+      write(leftEl, p > 0.97 ? 'you finished the page' : `${Math.max(1, Math.ceil(mins * (1 - p)))} min left in book`);
+    };
+    const queue = () => { queued ||= requestAnimationFrame(update); };
+    const measure = () => {
+      span = document.documentElement.scrollHeight - window.innerHeight;
+      queue();
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', measure);
+    new ResizeObserver(measure).observe(document.body);
+    measure();
+  }
+
+  /* screensaver: everything behind it is inert until a tap or a key wakes it */
+  const sleeper = document.getElementById('sleep');
+  const wrap = document.querySelector<HTMLElement>('.wrap');
+  const SLEEP_AFTER_MS = 60_000; /* how long without activity, whether or not the tab is visible */
+  let lastActive = Date.now();
+  let idleTimer = 0;
+  let lastFocus: HTMLElement | null = null;
+  function setAsleep(on: boolean) {
+    if (!sleeper || sleeper.hidden === !on) return;
+    if (on) {
+      lastFocus = document.activeElement as HTMLElement | null;
+      /* the shortcuts card would sit on top of the screensaver */
+      document.getElementById('sc-close')?.click();
+    }
+    flash(true);
+    sleeper.hidden = !on;
+    if (wrap) wrap.inert = on;
+    if (on) sleeper.focus();
+    else {
+      lastFocus?.focus({ preventScroll: true });
+      stayAwake();
+    }
+  }
+  /* restarts the idle countdown */
+  function stayAwake() {
+    lastActive = Date.now();
+    clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => setAsleep(true), SLEEP_AFTER_MS);
+  }
+  ['pointermove', 'pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach((type) => {
+    window.addEventListener(type, stayAwake, { capture: true, passive: true });
+  });
+  /* compares timestamps on return, because browsers throttle timers in background tabs */
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - lastActive >= SLEEP_AFTER_MS) setAsleep(true);
+  });
+  stayAwake();
+  sleeper?.addEventListener('click', () => setAsleep(false));
+  /* capture phase, so page shortcuts do not fire behind the screensaver */
+  window.addEventListener('keydown', (e) => {
+    if (!sleeper || sleeper.hidden) return;
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); setAsleep(false); }
+  }, true);
+
+  /* chip filters: buttons carry data-filter, items list what they match in data-tags */
+  document.querySelectorAll<HTMLElement>('[data-filter-for]').forEach((group) => {
+    const list = document.getElementById(group.dataset.filterFor!);
+    if (!list) return;
+    const chips = group.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const status = document.getElementById(`${list.id}-status`);
+    group.hidden = false;
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      const want = chip.dataset.filter!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      let shown = 0;
+      list.querySelectorAll<HTMLElement>(':scope > *').forEach((item) => {
+        item.hidden = want !== 'all' && !(item.dataset.tags || '').split(' ').includes(want);
+        if (!item.hidden) shown++;
+      });
+      if (status) status.textContent = `showing ${shown}`;
+      flash();
+    }));
+  });
+
+  /* eases mouse wheel notches into a glide; touchpads and touch screens already have momentum, so they stay native.
+     Apple devices are left alone: a fast trackpad swipe there looks just like a wheel notch */
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
+    let target = 0;
+    let pos = 0;
+    let gliding = 0;
+    let last = 0;
+    const stop = () => { cancelAnimationFrame(gliding); gliding = 0; };
+    const glide = (time: number) => {
+      const dt = Math.min(64, time - last);
+      last = time;
+      pos += (target - pos) * (1 - Math.exp(-dt / 90));
+      const done = Math.abs(target - pos) < 0.5;
+      window.scrollTo({ top: done ? target : pos, behavior: 'instant' });
+      gliding = done ? 0 : requestAnimationFrame(glide);
+    };
+    window.addEventListener('wheel', (e) => {
+      /* a wheel notch is a large vertical-only step (or counted in lines); touchpads send small ones */
+      const notch = e.deltaMode === 1 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 80);
+      if (!notch || e.ctrlKey || e.shiftKey || still.matches || wrap?.inert) return stop();
+      e.preventDefault();
+      if (!gliding) {
+        target = pos = window.scrollY;
+        last = performance.now();
+        gliding = requestAnimationFrame(glide);
+      }
+      const step = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      target = Math.min(document.documentElement.scrollHeight - window.innerHeight, Math.max(0, target + step));
+    }, { passive: false });
+    /* any other way of scrolling takes over at once */
+    ['keydown', 'pointerdown', 'touchstart'].forEach((type) => window.addEventListener(type, stop, { passive: true }));
+  }
+
+  /* cursor frame: a dot that grows into corner brackets around whatever can be pressed */
+  const canvas = document.getElementById('cursor') as HTMLCanvasElement | null;
+  if (canvas) {
+    const root = document.documentElement;
+    let raf = 0, px = 0, py = 0;
+    let el: Element | null = null;
+    let box: number[] | null = null;
+    const pick = (node: Element | null) => node?.closest('.rbook') || node?.closest('button, .chip, .row, .cover') || null;
+    let settle = 0;
+    const draw = () => {
+      raf = 0;
+      const d = window.devicePixelRatio || 1;
+      const { left, top, width, height } = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(width * d) || canvas.height !== Math.round(height * d)) {
+        canvas.width = Math.round(width * d);
+        canvas.height = Math.round(height * d);
+      }
+      const g = canvas.getContext('2d');
+      if (!g) return;
+      g.setTransform(d, 0, 0, d, 0, 0);
+      g.clearRect(0, 0, width, height);
+      g.translate(-left, -top);
+      if (!box) return;
+      const rects = el?.isConnected ? Array.from(el.getClientRects()) : [];
+      const r = rects.find((q) => px >= q.left - 4 && px <= q.right + 4 && py >= q.top - 4 && py <= q.bottom + 4) || rects[0];
+      const goal = r ? [r.left - 6, r.top - 6, r.width + 12, r.height + 12] : [px - 4, py - 4, 8, 8];
+      let far = 0;
+      box = box.map((v, i) => { far = Math.max(far, Math.abs(goal[i] - v)); return v + (goal[i] - v) * (el ? 0.22 : 0.6); });
+      const [x, y, w, h] = box;
+      g.fillStyle = g.strokeStyle = '#fff';
+      const dot = (cx: number, cy: number) => { g.beginPath(); g.arc(cx, cy, 4, 0, 7); g.fill(); };
+      if (w < 16) dot(x + w / 2, y + h / 2);
+      else {
+        const n = Math.min(14, w / 3, h / 3);
+        g.lineWidth = 2;
+        g.beginPath();
+        [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+          g.moveTo(cx + n * sx, cy);
+          g.lineTo(cx, cy);
+          g.lineTo(cx, cy + n * sy);
+        });
+        g.stroke();
+        dot(px, py);
+      }
+      if (far > 0.5) raf = requestAnimationFrame(draw);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || !fine.matches || still.matches) return;
+      px = e.clientX;
+      py = e.clientY;
+      el = pick(e.target as Element);
+      canvas.hidden = false;
+      box ||= [px - 4, py - 4, 8, 8];
+      root.classList.add('nocur');
+      kick();
+    }, { passive: true });
+    /* hover is off while the page moves (see .is-scrolling), so the frame lets go and picks again once it rests */
+    window.addEventListener('scroll', () => {
+      if (!fine.matches) return;
+      root.classList.add('is-scrolling');
+      el = null;
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        root.classList.remove('is-scrolling');
+        if (!box) return;
+        el = pick(document.elementFromPoint(px, py));
+        kick();
+      }, 150);
+      if (box) kick();
+    }, { passive: true });
+    root.addEventListener('pointerleave', () => {
+      box = null;
+      el = null;
+      root.classList.remove('nocur');
+      canvas.hidden = true;
+    });
+  }
+</script>

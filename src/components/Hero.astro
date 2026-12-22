@@ -2,7 +2,7 @@
 import Heading from "@/components/Heading.astro";
 
 interface Props {
-    meta: string;
+    meta?: string;
     title: string;
     em: string;
     sub: string;
@@ -12,8 +12,10 @@ const { meta, title, em, sub } = Astro.props;
 ---
 
 <section class="hero">
-    <p class="meta">&lt;? {meta} ?&gt;</p>
+    {meta && <span class="ui">{meta}</span>}
     <Heading level="h1" text={title} em={em} />
-    <p class="hero-sub">{sub}</p>
-    <slot />
+    <div class="hero-row">
+        <p class="hero-sub">{sub}</p>
+        <slot />
+    </div>
 </section>

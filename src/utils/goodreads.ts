@@ -5,7 +5,6 @@ type Shelf = "currently-reading" | "read" | "favorites";
 export type Book = {
     id: number;
     title: string;
-    coverUrl: string;
     link: string;
 };
 
@@ -32,16 +31,10 @@ function primaryTitle(title: string): string {
     return head.trim();
 }
 
-/* Returns the cover url resized by the Goodreads CDN to the given pixel height. */
-export function coverAt(url: string, height: number): string {
-    return url.replace(/\._S[XY]\d+_\./, `._SY${height}_.`);
-}
-
-function makeBook(id: string, title: string, cover: string): Book {
+function makeBook(id: string, title: string): Book {
     return {
         id: Number(id),
         title: primaryTitle(decode(title)),
-        coverUrl: cover,
         link: `${BASE}/book/show/${id}`,
     };
 }
@@ -80,7 +73,7 @@ export async function fetchShelf(shelf: Shelf, limit: number): Promise<Book[]> {
         const title = chunk.match(/<a title="([^"]*)"/)?.[1];
         const cover = chunk.match(/<img[^>]*?\ssrc="([^"]+)"/)?.[1];
         const id = cover?.match(/\/(\d+)\._S[XY]\d+_\./)?.[1];
-        if (id && cover && title) books.push(makeBook(id, title, cover));
+        if (id && cover && title) books.push(makeBook(id, title));
     }
 
     if (books.length === 0) console.warn(`[goodreads] shelf "${shelf}" parsed to 0 books, has the markup changed?`);

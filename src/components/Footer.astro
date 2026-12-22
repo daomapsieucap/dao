@@ -1,17 +1,14 @@
 ---
-interface Props {
-    class?: string;
-}
-
-const { class: extra } = Astro.props;
+import MailLink from "@/components/MailLink.astro";
 ---
 
-<footer class:list={["foot", extra]}>
-    <span>&lt;? <slot /> ?&gt;</span>
+<footer class="foot ui">
+    <span><slot /></span>
     <span class="foot-links">
-        <a href="mailto:bichdao.chau@gmail.com" title="bichdao.chau@gmail.com">mail</a>
+        <MailLink>mail</MailLink>
         <a href="https://github.com/daomapsieucap" target="_blank" rel="noopener" title="github.com/daomapsieucap">github</a>
         <a href="https://www.linkedin.com/in/dao-chau" target="_blank" rel="noopener" title="linkedin.com/in/dao-chau">linkedin</a>
         <a href="https://buymeacoffee.com/daomapsieucap" target="_blank" rel="noopener" title="buymeacoffee.com/daomapsieucap">coffee</a>
+        <button id="sc-btn" class="keys-tip js-only" type="button" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-controls="sc-pop" aria-expanded="false"><kbd>?</kbd></button>
     </span>
 </footer>

@@ -3,17 +3,18 @@ import Heading from "@/components/Heading.astro";
 
 interface Props {
     id?: string;
-    meta?: string;
-    title: string;
+    title?: string;
+    em?: string;
 }
 
-const { id, meta, title } = Astro.props;
+const { id, title, em } = Astro.props;
 const headingId = id ? `s-${id}` : undefined;
 ---
 
-<div class="dither" aria-hidden="true"></div>
 <section class="sec" id={id} aria-labelledby={headingId}>
-    {meta && <p class="meta">&lt;? {meta} ?&gt;</p>}
-    <Heading text={title} id={headingId} />
+    <div class="head">
+        <Heading text={title} em={em} id={headingId} />
+        <slot name="aside" />
+    </div>
     <slot />
 </section>

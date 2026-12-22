@@ -1,0 +1,14 @@
+---
+import mail, { type MailKind } from "@/data/mail";
+
+interface Props {
+    kind?: MailKind;
+    class?: string;
+}
+
+const { kind = "hello", class: className } = Astro.props;
+const { subject, body } = mail[kind];
+---
+
+{/* the address is assembled in the browser (Reader.astro), so it stays out of the html */}
+<a class={className} href="mailto:" data-s={subject} data-b={body}><slot /></a>

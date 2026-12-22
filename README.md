@@ -4,39 +4,38 @@
 
 [daochau.com](https://daochau.com), a small e-reader-flavored personal site, black ink on paper.
 Built with Astro and plain CSS; no utility framework, and only small inline
-client-side JS (theme toggle, shortcuts, shelf filter, a few easter eggs).
+client-side JS (theme toggle, shortcuts, filters, reading progress, screensaver, a few easter eggs).
 
 Small on purpose, much like the rest of my life.
 
 ## $ ls /pages
 
-- `/`: description, echo (featured projects), now, notes
+- `/`: echo (featured projects), how I work, latest notes, desk, recharge, shelf
 - `/til`: things I learned, one markdown file at a time
 - `/uses`: the hardware & software I keep around
-- `/reading`: currently reading + recently finished, pulled live from goodreads at build time (shelf grid widgets), covers sized per screen via the goodreads CDN
-- `/now`: every snapshot of the home page's now section, one markdown file each
-- `/404`: banana not found, the goggle stands in for the 0
+- `/reading`: currently reading + recently finished, pulled live from goodreads at build time (shelf grid widgets), drawn as printed e-ink covers
+- `/404`: banana not found, the header goggle keeps looking
 
 ## $ cat stack
 
 - [Astro](https://astro.build): static site generator
-- Theme `dao`: black ink on paper, e-reader style; large light headings with a faint offset shade (`src/components/Heading.astro`)
+- Theme `dao`: black ink on paper, e-reader style; large light italic headings with a faint offset shade (`src/components/Heading.astro`)
 - CSS custom properties: one stylesheet, light/dark theming, inlined into each page so nothing blocks render
 - Literata + Inter + JetBrains Mono: self-hosted via Fontsource; Literata (latin + Vietnamese) and Inter latin preloaded with `font-display: swap`; metric-matched Georgia/Arial (Noto Serif/Roboto on Android, Liberation Sans on Linux) fallbacks keep the swap from reflowing text much (CLS well under 0.1)
 - `@astrojs/sitemap`, static `robots.txt`, hand-written meta tags: SEO plumbing
 - Google Analytics: plain `gtag.js` snippet, loaded at idle after page load
-- `npm run budget`: per-page weight check (runs in CI after the build)
+- `pnpm run budget`: per-page weight check (runs in CI after the build)
 - GitHub Pages: every push to `master` type-checks and deploys itself
 
 ## $ dao --help
 
-| Command           | Action                                     |
-| :---------------- | :----------------------------------------- |
-| `npm install`     | Install dependencies                       |
-| `npm run dev`     | Start local dev server at `localhost:4321` |
-| `npm run build`   | Build to `./dist/`                         |
-| `npm run preview` | Preview the production build locally       |
-| `npm run check`   | Run Astro type check                       |
+| Command            | Action                                     |
+| :----------------- | :----------------------------------------- |
+| `pnpm install`     | Install dependencies                       |
+| `pnpm run dev`     | Start local dev server at `localhost:4321` |
+| `pnpm run build`   | Build to `./dist/`                         |
+| `pnpm run preview` | Preview the production build locally       |
+| `pnpm run check`   | Run Astro type check                       |
 
 ## $ vim content
 
@@ -44,8 +43,9 @@ Small on purpose, much like the rest of my life.
 | :--------------------- | :----------------------------------------- |
 | Page copy              | `src/pages/index.astro`, `uses.astro`      |
 | TIL posts              | `src/content/til/*.md` (title, date, tags) |
-| Now snapshots          | `src/content/now/*.md` (updated, work, learning, reading) |
 | Featured projects      | `src/data/projects.ts`                     |
+| Uses list              | `src/data/uses.ts`                         |
+| Mail link templates    | `src/data/mail.ts`                         |
 | Site config / URL      | `src/data/config.ts`                       |
 | Styles & CSS variables | `src/styles/main.css`                      |
 | Meta tags, fonts, GA   | `src/components/seo/SEOTags.astro`         |

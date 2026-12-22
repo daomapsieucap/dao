@@ -1,0 +1,39 @@
+<div class="fuel" id="fuel">
+    <svg data-brew="phin sữa đá" viewBox="0 0 320 380" role="img" aria-label="A phin filter dripping coffee into a glass of condensed milk">
+        <defs><pattern id="d1" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="currentColor"/></pattern></defs>
+        <g transform="translate(0 15)" stroke="currentColor" stroke-width="2.5" fill="var(--paper)"><rect x="146" y="22" width="28" height="16" rx="6"/><path d="M98 56q62-30 124 0z"/><rect x="108" y="56" width="104" height="84" rx="4"/><rect x="72" y="140" width="176" height="13" rx="6"/></g>
+        <path d="M108 100h104M108 108h104" stroke="currentColor" stroke-width="2"/>
+        <path d="M96 168l16 184q1 10 11 10h74q10 0 11-10l16-184" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path class="fuel-fill" d="M104 262l7 80h98l7-80z" fill="url(#d1)"/>
+        <path d="M111 326h98l-2 20q-1 8-9 8h-76q-8 0-9-8z" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
+        <g fill="currentColor"><ellipse class="fuel-drop" cx="160" cy="177" rx="4" ry="7"/><ellipse class="fuel-drop" cx="160" cy="177" rx="4" ry="7" style="animation-delay:.65s"/></g>
+        <path d="M44 366h232" stroke="currentColor" stroke-width="2.5"/>
+    </svg>
+    <svg data-brew="hot cappuccino" viewBox="0 0 320 380" role="img" aria-label="A hot cappuccino with steam" {...{ hidden: true }}>
+        <defs><pattern id="d3" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="currentColor"/></pattern></defs>
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path class="fuel-steam" d="M126 180q-20-26 0-52t0-52"/><path class="fuel-steam" d="M160 180q-20-26 0-52t0-52"/><path class="fuel-steam" d="M194 180q-20-26 0-52t0-52"/><path d="M238 238q44-4 40 26t-50 30"/></g>
+        <path d="M80 214h160q0 100-60 116h-40q-60-16-60-116z" fill="url(#d3)" stroke="currentColor" stroke-width="2.5"/>
+        <ellipse cx="160" cy="214" rx="80" ry="16" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M160 224c-44-12-20-28 0-14 20-14 44 2 0 14z" fill="currentColor"/>
+        <path d="M62 348q98 26 196 0M44 366h232" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    </svg>
+    <button class="chip js-only" type="button">phin sữa đá · pour again</button>
+</div>
+
+<script>
+  const fuel = document.getElementById('fuel');
+  const cups = fuel?.querySelectorAll<SVGElement>('[data-brew]');
+  const button = fuel?.querySelector('button');
+  button?.addEventListener('click', () => {
+    cups?.forEach((cup) => {
+      cup.toggleAttribute('hidden');
+      if (!cup.hasAttribute('hidden')) button.textContent = `${cup.dataset.brew} · pour again`;
+    });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const flash = document.createElement('div');
+      flash.className = 'flash';
+      document.body.append(flash);
+      setTimeout(() => flash.remove(), 460);
+    }
+  });
+</script>

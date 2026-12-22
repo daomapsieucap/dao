@@ -4,7 +4,8 @@ import Hero from "@/components/Hero.astro";
 import Section from "@/components/Section.astro";
 import Highlight from "@/components/Highlight.astro";
 import Footer from "@/components/Footer.astro";
-import { coverAt, fetchShelf, type Book } from "@/utils/goodreads";
+import Cover from "@/components/Cover.astro";
+import { fetchShelf, type Book } from "@/utils/goodreads";
 import { GOODREADS_USER_ID } from "@/data/config";
 
 const [currentlyReading, favorites, recentlyRead] = await Promise.all([
@@ -28,28 +29,25 @@ const hasFavorites = shelfBooks.some((b) => b.isFavorite);
 const profileUrl = GOODREADS_USER_ID
     ? `https://www.goodreads.com/user/show/${GOODREADS_USER_ID}`
     : null;
+const sub = "what I'm reading now, and what stayed with me.";
 ---
 
-<Layout
-        title="dao chau · reading"
-        description="what's open right now, the rest pulled from the shelf."
->
-    <Hero meta="Loc 1 of 60" title="off the clock," em="mostly reading." sub="what's open right now, the rest pulled from the shelf." />
+<Layout title="dao chau · reading" description={sub} loc={60}>
+    <Hero meta="Loc 1 of 60" title="between commits," em="between pages." sub={sub} />
 
-    <Section id="open" meta="Loc 4-8 · currently reading" title="open">
+    <Section id="open" em="open.">
+        <span slot="aside" class="ui">Loc 4-8 · currently reading</span>
         {currentlyReading.length === 0 ? (
             <p class="empty">nothing open right now. probably between books.</p>
         ) : (
-            <div class="cols-2 now-books">
-                {currentlyReading.map((book) => (
-                    <a class="book book-row" href={book.link} target="_blank" rel="noopener">
-                        <span class="cover">
-                            <img src={coverAt(book.coverUrl, 180)} srcset={`${coverAt(book.coverUrl, 180)} 1x, ${coverAt(book.coverUrl, 360)} 2x`} alt="" loading="lazy" decoding="async" width="112" height="168" />
-                        </span>
-                        <span class="book-info">
-                            <span class="meta">in progress</span>
-                            <span class="book-title">{book.title}</span>
-                            <span class="book-link">on goodreads ↗</span>
+            <div class="open-books">
+                {currentlyReading.map((book, i) => (
+                    <a class="rbook" href={book.link} target="_blank" rel="noopener">
+                        <span aria-hidden="true"><Cover book={book} index={i + 2} inline /></span>
+                        <span class="rbook-info">
+                            <span class="ui">in progress</span>
+                            <span class="rbook-title">{book.title}</span>
+                            <span class="ui">on goodreads ↗</span>
                         </span>
                     </a>
                 ))}
@@ -57,58 +55,27 @@ const profileUrl = GOODREADS_USER_ID
         )}
     </Section>
 
-    <Section id="shelf" meta="Loc 10-58 · on the shelf" title="shelf">
+    <Section id="shelf" em="shelf.">
+        <span slot="aside" class="ui">Loc 10-58 · on the shelf</span>
         {shelfBooks.length === 0 ? (
             <p class="empty">the shelf is empty here. check back after a rebuild.</p>
         ) : (
             <>
                 {hasFavorites && (
-                    <div class="pills" role="group" aria-label="Filter shelf" hidden>
-                        <button class="pill" type="button" aria-pressed="true" data-filter="all">all</button>
-                        <button class="pill" type="button" aria-pressed="false" data-filter="fav">favorites</button>
+                    <div class="chips" role="group" aria-label="Filter shelf" data-filter-for="shelf-grid" hidden>
+                        <button class="chip" type="button" aria-pressed="true" data-filter="all">all</button>
+                        <button class="chip" type="button" aria-pressed="false" data-filter="fav">favorites</button>
                     </div>
                 )}
-                <p class="sr-only" id="shelf-status" role="status"></p>
-                <div class="shelf-grid" id="shelf-grid">
-                    {shelfBooks.map((book) => (
-                        <a class="book" href={book.link} target="_blank" rel="noopener" data-fav={book.isFavorite ? "1" : undefined}>
-                            <span class="cover">
-                                <img src={coverAt(book.coverUrl, 270)} srcset={`${coverAt(book.coverUrl, 270)} 180w, ${coverAt(book.coverUrl, 405)} 270w, ${coverAt(book.coverUrl, 540)} 360w`} sizes="(max-width: 640px) 30vw, 180px" alt="" loading="lazy" decoding="async" width="140" height="210" />
-                                {book.isFavorite && <><span class="fav" aria-hidden="true"></span><span class="sr-only">favorite</span></>}
-                            </span>
-                            <span class="shelf-title">{book.title}</span>
-                        </a>
-                    ))}
+                <p class="sr-only" id="shelf-grid-status" role="status"></p>
+                <div class="covers" id="shelf-grid">
+                    {shelfBooks.map((book, i) => <Cover book={book} index={i} favorite={book.isFavorite} />)}
                 </div>
             </>
         )}
     </Section>
 
-    <Highlight loc={60}>You become what you feed your mind.</Highlight>
+    <Highlight>You become what you feed your mind.</Highlight>
 
     <Footer>via goodreads{profileUrl && <> · <a href={profileUrl} target="_blank" rel="noopener">full shelf ↗</a></>}</Footer>
-
-    <script is:inline>
-        (function () {
-            var group = document.querySelector('.pills');
-            var grid = document.getElementById('shelf-grid');
-            if (!group || !grid) return;
-            var pills = group.querySelectorAll('.pill');
-            var books = grid.querySelectorAll('.book');
-            var status = document.getElementById('shelf-status');
-            group.hidden = false;
-            pills.forEach(function (pill) {
-                pill.addEventListener('click', function () {
-                    var favOnly = pill.getAttribute('data-filter') === 'fav';
-                    pills.forEach(function (p) { p.setAttribute('aria-pressed', String(p === pill)); });
-                    var shown = 0;
-                    books.forEach(function (b) {
-                        b.hidden = favOnly && !b.hasAttribute('data-fav');
-                        if (!b.hidden) shown++;
-                    });
-                    if (status) status.textContent = 'showing ' + shown + (favOnly ? ' favorite' : '') + ' book' + (shown === 1 ? '' : 's');
-                });
-            });
-        })();
-    </script>
 </Layout>

@@ -1,7 +1,7 @@
 ---
 interface Props {
     level?: "h1" | "h2";
-    text: string;
+    text?: string;
     em?: string;
     id?: string;
 }
@@ -11,6 +11,5 @@ const Tag = level;
 ---
 
 <Tag class:list={["heading", { "heading-xl": level === "h1" }]} id={id}>
-    <span class="heading-shade" aria-hidden="true">{text}{em && <><br /><i>{em}</i></>}</span>
-    <span class="heading-text">{text}{em && <><br /><i>{em}</i></>}</span>
+    {text}{text && em && (level === "h1" ? <br /> : " ")}{em && <i>{em}</i>}
 </Tag>
