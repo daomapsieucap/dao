@@ -151,7 +151,7 @@ const shortcuts: [string[], string][] = [
         if (el && (el.isContentEditable || el.closest('input, textarea, select'))) return;
         const key = e.key.toLowerCase();
         if (goAt && Date.now() - goAt < 800) {
-          const pages: Record<string, string> = { h: '/', t: '/til', u: '/uses', r: '/reading' };
+          const pages: Record<string, string> = { h: '/', t: '/til/', u: '/uses/', r: '/reading/' };
           goAt = 0;
           if (pages[key]) { location.href = pages[key]; return; }
         }

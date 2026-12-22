@@ -1,12 +1,12 @@
 ---
 import LogoMark from "@/components/LogoMark.astro";
 
-const current = Astro.url.pathname.replace(/\/$/, "") || "/";
+const current = Astro.url.pathname.replace(/\/?$/, "/");
 const isHome = current === "/";
 const pages = [
-    { href: "/til", t: "til" },
-    { href: "/uses", t: "uses" },
-    { href: "/reading", t: "reading" },
+    { href: "/til/", t: "til" },
+    { href: "/uses/", t: "uses" },
+    { href: "/reading/", t: "reading" },
 ];
 ---
 
@@ -14,7 +14,7 @@ const pages = [
     {isHome ? (
         <span class="brand"><LogoMark />dao chau</span>
     ) : (
-        <a class="brand" href="/"><LogoMark seek={current === "/404"} />dao chau</a>
+        <a class="brand" href="/"><LogoMark seek={current === "/404/"} />dao chau</a>
     )}
     <nav class="top-nav" aria-label="Pages">
         {pages.map(({ href, t }) => href === current ? (

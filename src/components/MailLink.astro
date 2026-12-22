@@ -11,4 +11,5 @@ const { subject, body } = mail[kind];
 ---
 
 {/* the address is assembled in the browser (Reader.astro), so it stays out of the html */}
-<a class={className} href="mailto:" data-s={subject} data-b={body}><slot /></a>
+{/* email_off stops Cloudflare rewriting the link into a /cdn-cgi/ url and adding its decode script */}
+<Fragment set:html="<!--email_off-->" /><a class={className} href="mailto:" data-s={subject} data-b={body}><slot /></a><Fragment set:html="<!--/email_off-->" />

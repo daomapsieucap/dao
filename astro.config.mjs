@@ -6,6 +6,7 @@ import { SITE_URL } from "./src/data/config";
 export default defineConfig({
   integrations: [sitemap(), pageWeight()],
   site: SITE_URL,
+  trailingSlash: "always",
   build: {
     inlineStylesheets: "always",
   },

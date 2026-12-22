@@ -64,11 +64,11 @@ const desk = [
     </Section>
 
     <Section id="learned" title="today I" em="learned.">
-        <a slot="aside" class="nl" href="/til">all entries</a>
+        <a slot="aside" class="nl" href="/til/">all entries</a>
         <p class="lede">Small things from work and life, plus the odd silly one I just want to keep.</p>
         <div>
             {latest.map(({ id, data }) => (
-                <a class="row" href={`/til#${entryAnchor(id)}`}>
+                <a class="row" href={`/til/#${entryAnchor(id)}`}>
                     <span class="ui">{isoDate(data.date)}</span>
                     <span>{data.title.replaceAll("`", "")}</span>
                     <span class="ui" aria-hidden="true">read</span>
@@ -78,7 +78,7 @@ const desk = [
     </Section>
 
     <Section id="desk" title="on my" em="desk.">
-        <a slot="aside" class="nl" href="/uses">everything I use</a>
+        <a slot="aside" class="nl" href="/uses/">everything I use</a>
         <dl class="desk">
             {desk.map(([label, thing]) => (<div><dt class="ui">{label}</dt><dd>{thing}</dd></div>))}
         </dl>
@@ -96,7 +96,7 @@ const desk = [
     </Section>
 
     <Section id="shelf" title="lately on my" em="shelf.">
-        <a slot="aside" class="nl" href="/reading">the whole shelf</a>
+        <a slot="aside" class="nl" href="/reading/">the whole shelf</a>
         {shelf.length === 0 ? (
             <p class="empty">the shelf is empty here. check back after a rebuild.</p>
         ) : (
