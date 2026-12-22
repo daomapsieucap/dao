@@ -6,7 +6,6 @@ import Highlight from "@/components/Highlight.astro";
 import Footer from "@/components/Footer.astro";
 import Cover from "@/components/Cover.astro";
 import { fetchShelf, type Book } from "@/utils/goodreads";
-import { GOODREADS_USER_ID } from "@/data/config";
 
 const [currentlyReading, favorites, recentlyRead] = await Promise.all([
     fetchShelf("currently-reading", 3),
@@ -26,9 +25,6 @@ for (const book of favorites) {
 const shelfBooks = [...shelfById.values()];
 const hasFavorites = shelfBooks.some((b) => b.isFavorite);
 
-const profileUrl = GOODREADS_USER_ID
-    ? `https://www.goodreads.com/user/show/${GOODREADS_USER_ID}`
-    : null;
 const sub = "what I'm reading now, and what stayed with me.";
 ---
 
@@ -77,5 +73,5 @@ const sub = "what I'm reading now, and what stayed with me.";
 
     <Highlight>You become what you feed your mind.</Highlight>
 
-    <Footer>via goodreads{profileUrl && <> · <a href={profileUrl} target="_blank" rel="noopener">full shelf ↗</a></>}</Footer>
+    <Footer>via goodreads</Footer>
 </Layout>

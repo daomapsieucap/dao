@@ -4,7 +4,7 @@ import Header from "@/components/Header.astro";
 import Reader from "@/components/Reader.astro";
 import type { PageMeta } from "@/utils/types/PageMeta";
 
-export type Props = PageMeta & { loc?: number };
+type Props = PageMeta & { loc?: number };
 
 const { loc = 80, ...headTags } = Astro.props;
 const shortcuts: [string[], string][] = [

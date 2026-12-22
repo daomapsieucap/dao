@@ -4,13 +4,12 @@ import LogoMark from "@/components/LogoMark.astro";
 interface Props {
     /* total "locations" shown in the progress bar */
     loc: number;
-    mins?: number;
 }
 
-const { loc, mins = 4 } = Astro.props;
+const { loc } = Astro.props;
 ---
 
-<div class="progress ui js-only" id="progress" data-loc={loc} data-mins={mins} aria-hidden="true">
+<div class="progress ui js-only" id="progress" data-loc={loc} aria-hidden="true">
     <div class="progress-track"><div class="progress-fill"></div></div>
     <div class="progress-text"><span></span><span></span><span></span></div>
 </div>
@@ -52,7 +51,7 @@ const { loc, mins = 4 } = Astro.props;
     const fill = bar.querySelector<HTMLElement>('.progress-fill')!;
     const [locEl, leftEl, pctEl] = bar.querySelectorAll<HTMLElement>('.progress-text span');
     const total = Number(bar.dataset.loc);
-    const mins = Number(bar.dataset.mins);
+    const mins = 4; /* reading time the "min left" label counts down from */
     let span = 0;
     let queued = 0;
     /* rewriting a label with the same text still costs a repaint */
