@@ -1397,6 +1397,12 @@ kbd {
     white-space: normal;
     animation: none;
   }
+  /* in one column the label and date read as one line above the title */
+  .til .meta {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+  }
   .rbook {
     grid-template-columns: 88px minmax(0, 1fr);
   }
