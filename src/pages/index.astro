@@ -100,7 +100,7 @@ const desk = [
         {shelf.length === 0 ? (
             <p class="empty">the shelf is empty here. check back after a rebuild.</p>
         ) : (
-            <div class="covers">{shelf.map((book, i) => <Cover book={book} index={i} />)}</div>
+            <div class="covers">{shelf.map((book) => <Cover book={book} />)}</div>
         )}
     </Section>
 

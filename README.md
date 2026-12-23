@@ -13,7 +13,7 @@ Small on purpose, much like the rest of my life.
 - `/`: echo (featured projects), how I work, latest notes, desk, recharge, shelf
 - `/til`: things I learned, one markdown file at a time
 - `/uses`: the hardware & software I keep around
-- `/reading`: currently reading + recently finished, pulled live from goodreads at build time (shelf grid widgets), drawn as printed e-ink covers
+- `/reading`: currently reading + recently finished, pulled live from goodreads at build time (shelf grid widgets), with their book covers in grayscale
 - `/404`: banana not found, the header goggle keeps looking
 
 ## $ cat stack

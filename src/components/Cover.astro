@@ -3,18 +3,18 @@ import type { Book } from "@/utils/goodreads";
 
 interface Props {
     book: Book;
-    index: number;
     favorite?: boolean;
     /* renders a span, for use inside a link that already exists */
     inline?: boolean;
 }
 
-const { book, index, favorite = false, inline = false } = Astro.props;
+const { book, favorite = false, inline = false } = Astro.props;
 const Tag = inline ? "span" : "a";
 const link = inline ? {} : { href: book.link, target: "_blank", rel: "noopener", "data-tags": favorite ? "fav" : undefined };
 ---
 
-<Tag class={`cover p${index % 4}`} {...link}>
+<Tag class="cover" {...link}>
     <span class="band">{book.title}</span>
+    <img src={book.cover} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
     {favorite && <><span class="fav" aria-hidden="true"></span><span class="sr-only">favorite</span></>}
 </Tag>

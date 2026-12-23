@@ -6,6 +6,7 @@ export type Book = {
     id: number;
     title: string;
     link: string;
+    cover: string;
 };
 
 const BASE = "https://www.goodreads.com";
@@ -31,11 +32,12 @@ function primaryTitle(title: string): string {
     return head.trim();
 }
 
-function makeBook(id: string, title: string): Book {
+function makeBook(id: string, title: string, cover: string): Book {
     return {
         id: Number(id),
         title: primaryTitle(decode(title)),
         link: `${BASE}/book/show/${id}`,
+        cover: cover.replace(/\._S[XY]\d+_\./, "._SY475_."), // the widget only links thumbnails
     };
 }
 
@@ -73,7 +75,7 @@ export async function fetchShelf(shelf: Shelf, limit: number): Promise<Book[]> {
         const title = chunk.match(/<a title="([^"]*)"/)?.[1];
         const cover = chunk.match(/<img[^>]*?\ssrc="([^"]+)"/)?.[1];
         const id = cover?.match(/\/(\d+)\._S[XY]\d+_\./)?.[1];
-        if (id && cover && title) books.push(makeBook(id, title));
+        if (id && cover && title) books.push(makeBook(id, title, cover));
     }
 
     if (books.length === 0) console.warn(`[goodreads] shelf "${shelf}" parsed to 0 books, has the markup changed?`);

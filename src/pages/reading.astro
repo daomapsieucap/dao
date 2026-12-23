@@ -37,9 +37,9 @@ const sub = "what I'm reading now, and what stayed with me.";
             <p class="empty">nothing open right now. probably between books.</p>
         ) : (
             <div class="open-books">
-                {currentlyReading.map((book, i) => (
+                {currentlyReading.map((book) => (
                     <a class="rbook" href={book.link} target="_blank" rel="noopener">
-                        <span aria-hidden="true"><Cover book={book} index={i + 2} inline /></span>
+                        <span aria-hidden="true"><Cover book={book} inline /></span>
                         <span class="rbook-info">
                             <span class="ui">in progress</span>
                             <span class="rbook-title">{book.title}</span>
@@ -65,7 +65,7 @@ const sub = "what I'm reading now, and what stayed with me.";
                 )}
                 <p class="sr-only" id="shelf-grid-status" role="status"></p>
                 <div class="covers" id="shelf-grid">
-                    {shelfBooks.map((book, i) => <Cover book={book} index={i} favorite={book.isFavorite} />)}
+                    {shelfBooks.map((book) => <Cover book={book} favorite={book.isFavorite} />)}
                 </div>
             </>
         )}
